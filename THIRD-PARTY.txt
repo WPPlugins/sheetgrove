@@ -1,0 +1,40 @@
+Sheetgrove — Third-party notices
+
+The combined distribution uses GPL-3.0-or-later. The project's original
+application source, when used separately, remains available under
+GPL-2.0-or-later. Third-party components retain the licenses listed here.
+
+PDFKit 0.21.0 — MIT
+Copyright (c) 2014 Devon Govett
+Exact source: https://github.com/foliojs/pdfkit/tree/8f6a364c3d2232836418807ee5b48cfb9d41ca9d
+Public artifact: https://www.npmjs.com/package/pdfkit/v/0.21.0
+License: assets/vendor/pdfkit-LICENSE.txt
+File: assets/vendor/pdfkit.js
+Sheetgrove removes the optional standard Adobe font metrics and the PDF/A
+color profile from the upstream artifact. Sheetgrove uses embedded Noto fonts
+and produces regular PDF 1.7 files. See BUILD.txt for the exact packaging step.
+
+PDFKit dependencies
+The dependency notices in assets/vendor/pdfkit-dependency-notices.txt follow
+the exact upstream source lockfile. Notices cover Fontkit, Linebreak, png-js,
+Brotli.js, and their bundled dependencies. The Brotli decoder contains code
+Copyright 2013 Google Inc., under Apache License, Version 2.0. The full Apache
+license is included in assets/vendor/Apache-2.0.txt. Apache 2.0 is compatible
+with GPLv3. See https://www.gnu.org/licenses/license-compatibility.html.
+
+bidi-js 1.1.0 — MIT
+Copyright (c) 2021 Jason Johnston
+Exact source: https://github.com/lojjic/bidi-js/tree/f7826ac23bf365552bf2ac3dd51296e5f3e72970
+Public artifact: https://www.npmjs.com/package/bidi-js/v/1.1.0
+License: assets/vendor/bidi-LICENSE.txt
+File: assets/vendor/bidi.js
+Unicode data copyright and permission notices are in assets/vendor/Unicode-DFS-2016.txt
+and assets/vendor/Unicode-3.0.txt.
+
+Noto Sans, Noto Serif, Noto Sans Arabic, and Noto Sans Hebrew — SIL OFL 1.1
+Copyright notices and full OFL text: assets/fonts/LICENSE.txt
+Exact Debian package: fonts-noto-core 20201225-2
+Archive source: https://deb.debian.org/debian/pool/main/f/fonts-noto/fonts-noto_20201225-2.dsc
+Source and packaging: https://sources.debian.org/src/fonts-noto/20201225-2/
+The unmodified fonts are distributed alongside the application under the OFL
+and embedded as subsets in generated PDFs.

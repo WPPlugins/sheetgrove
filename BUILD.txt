@@ -1,0 +1,86 @@
+Sheetgrove — source and build instructions
+
+Application
+-----------
+The plugin's PHP, JavaScript and CSS are shipped as editable source. There is
+no application compilation or package-install step. A ZIP with this sheetgrove
+directory at its root is installable through the WordPress Plugins screen.
+
+PDFKit 0.21.0
+-------------
+Source and build tools:
+https://github.com/foliojs/pdfkit/tree/8f6a364c3d2232836418807ee5b48cfb9d41ca9d
+
+The upstream source contains yarn.lock, Yarn 4.18.1, the Rollup config, and
+the browser standalone entry point. From that exact source revision run:
+
+  node .yarn/releases/yarn-4.18.1.cjs install --immutable --mode=skip-build
+  node .yarn/releases/yarn-4.18.1.cjs build
+
+For the production package, use the exact published standalone artifact.
+The artifact can be acquired directly using npm and tar:
+
+  npm pack pdfkit@0.21.0
+  tar -xOf pdfkit-0.21.0.tgz package/js/pdfkit.standalone.js > pdfkit.standalone.js
+
+Upstream SHA-256:
+73cc52b76a8dfd06f3782cc09026c09e0177772952f28a3e8ea36cff45595e11
+
+Copy the Node script between the BEGIN and END markers below to
+package-pdfkit.cjs, or use the identical script in the release kit.
+Run the script to remove the unused Adobe font metrics and PDF/A color
+profile from the exact published artifact:
+
+  node package-pdfkit.cjs pdfkit.standalone.js assets/vendor/pdfkit.js
+
+Sheetgrove packaged SHA-256:
+7e0f2f7be12ccf95ca8df411848f3fd23f4c120b690d425185f5a8bba6a9a43e
+
+bidi-js 1.1.0
+-------------
+Source and build tools:
+https://github.com/lojjic/bidi-js/tree/f7826ac23bf365552bf2ac3dd51296e5f3e72970
+
+From the exact source revision, run npm ci --ignore-scripts and npm run build.
+Use dist/bidi.js, also available in the published bidi-js@1.1.0 package.
+SHA-256:
+ad50bddffcf29d37b287708dca3edf1199edd535aba416a6234c990b8f30609d
+
+Noto fonts
+----------
+Use the unchanged NotoSans-Regular.ttf, NotoSans-Bold.ttf,
+NotoSerif-Regular.ttf, NotoSansArabic-Regular.ttf, and NotoSansHebrew-Regular.ttf
+from Debian fonts-noto-core 20201225-2. The public source descriptor names the
+source archives and their integrity values:
+https://deb.debian.org/debian/pool/main/f/fonts-noto/fonts-noto_20201225-2.dsc
+
+The corresponding copyright notices and licenses are listed in THIRD-PARTY.txt.
+
+----- BEGIN package-pdfkit.cjs -----
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Package the PDFKit 0.21.0 browser artifact for Sheetgrove. */
+'use strict';
+
+const { createHash } = require('node:crypto');
+const { readFileSync, writeFileSync } = require('node:fs');
+
+const [source, destination] = process.argv.slice(2);
+if (!source || !destination) {
+	throw new Error('Usage: node package-pdfkit.cjs <pdfkit.standalone.js> <output>');
+}
+const artifact = readFileSync(source);
+const expected = '73cc52b76a8dfd06f3782cc09026c09e0177772952f28a3e8ea36cff45595e11';
+if (createHash('sha256').update(artifact).digest('hex') !== expected) {
+	throw new Error('The input must be the published PDFKit 0.21.0 standalone artifact.');
+}
+const value = artifact.toString('utf8');
+const start = value.indexOf('\n  var iccProfileBase64 =');
+const end = value.indexOf('\n  PDFDocument.PDFDocument = PDFDocument;', start + 1);
+const omitted = value.slice(start, end);
+if (start < 0 || end <= start || !omitted.includes('registerStdFonts(Courier,') ||
+	!omitted.includes('registerFile(getIccProfilePath(),')) {
+	throw new Error('The optional resource registration block could not be located.');
+}
+const notice = '  // Sheetgrove packaging omits the unused standard font metrics and PDF/A color profile.\n';
+writeFileSync(destination, value.slice(0, start) + '\n' + notice + value.slice(end));
+----- END package-pdfkit.cjs -----
